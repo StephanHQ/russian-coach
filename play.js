@@ -175,16 +175,49 @@ async function viewSong(id) {
     ${SG.mine ? `<button class="btn danger block" data-act="song-remove" data-id="${esc(id)}">Remove this song</button>` : ''}`;
   renderBingo();
   renderLyrics();
+  loadPlayer().catch(() => {});
   document.getElementById('song-ans').addEventListener('input', e => {
     saveSong(id, { answer: e.target.value, answerTs: Date.now(), ask: ask.ru });
     if (e.target.value.trim().length > 10) markActive();
   });
   Dict.load().then(() => SG && SG.s.id === id && LS.get('lyrics', {})[id] && !SG.editing && renderLyrics()).catch(() => {});
 }
+/** YouTube's own player script. With it one tap starts the video on a phone too, and we hear about errors. */
+let ytApi = null;
+const loadPlayer = () =>
+  ytApi ||
+  (ytApi = new Promise((done, fail) => {
+    window.onYouTubeIframeAPIReady = () => done(window.YT);
+    const el = document.createElement('script');
+    el.src = 'https://www.youtube.com/iframe_api';
+    el.onerror = () => {
+      ytApi = null;
+      fail(new Error('YouTube is not reachable'));
+    };
+    document.head.append(el);
+  }));
 ACT['song-play'] = () => {
   const v = document.getElementById('video');
-  const q = 'autoplay=1&playsinline=1&rel=0&cc_load_policy=1&cc_lang_pref=ru&hl=en';
-  v.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(SG.s.youtube)}?${q}" title="${esc(SG.s.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  const { youtube, title } = SG.s;
+  const vars = { autoplay: 1, playsinline: 1, rel: 0, cc_load_policy: 1, cc_lang_pref: 'ru', hl: 'en' };
+  if (window.YT && window.YT.Player) {
+    v.innerHTML = '<div id="yt"></div>';
+    new window.YT.Player('yt', {
+      host: 'https://www.youtube-nocookie.com',
+      videoId: youtube,
+      playerVars: { ...vars, origin: location.origin },
+      events: {
+        onReady: e => e.target.playVideo(),
+        onStateChange: e => v.classList.toggle('on', e.data !== 0), // stays in view until the song ends
+        onError: () => {
+          v.classList.remove('on');
+          document.getElementById('videonote').innerHTML = `<b>YouTube doesn’t play this video here.</b> <a href="https://www.youtube.com/watch?v=${esc(youtube)}" target="_blank" rel="noopener">Open it on YouTube</a>, and if it’s missing there too, tell Claude to swap the song.`;
+        },
+      },
+    });
+  } else {
+    v.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtube)}?${new URLSearchParams(vars)}" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  }
   v.classList.add('on');
   TTS.stop();
   markActive();
