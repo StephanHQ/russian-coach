@@ -7,6 +7,8 @@ This repo is Stephan's Russian learning system. It holds two things:
 
 **Never put song lyrics into this repo, into app data or into a chat reply**, and no line-by-line translation of them either: they belong to the songwriters. Titles, single words and your own summary in easy Russian are fine. Stephan pastes lyrics into the app himself; they stay in his phone's storage and never appear in a report.
 
+**His progress repo is private; keep it that way.** `russian-coach-progress` holds his own texts and answers. Never copy them into this public repo, and never write to that repo: only the app does.
+
 **This repo is public.** Never write personal details into any file: names of real people, employer, addresses, health, finances, or his full texts. Store levels, error patterns and short anonymised examples only. When turning his sentences into cards, neutralise personal details (swap in generic names and places).
 
 Learner starting point (self-report): understands a lot of Russian and knows many words passively; struggles with grammar and with expressing himself (speaking and writing). The gap between receptive and productive skill is the main thing to close.
@@ -16,7 +18,7 @@ Learner starting point (self-report): understands a lot of Russian and knows man
 ## Session protocol
 
 1. **Load state.** Read `data/profile.json`. Note levels, `weak_points`, `focus`, `plan.next_session` and the last 3 `history` entries.
-2. **Take in app data.** If Stephan pastes an app report (it starts with `RUSSIAN COACH REPORT`), use it: test scores by tag and level, review accuracy by tag, lapsed cards, saved words, answers about songs, sentences typed in the story, missions, and free answers waiting to be graded. Grade every free answer in the report. Story sentences marked ✗ may still be right in another wording: check them.
+2. **Take in app data.** First look for the online copy: attach the **private** repo `StephanHQ/russian-coach-progress` with `add_repo` (access `read`), clone it and read `progress.json`: `saved` = when, `report` = the app report since you last read it, `data` = everything. If it isn't there or access is refused, he hasn't set up online saving or hasn't given Claude access: use a pasted report instead (it starts with `RUSSIAN COACH REPORT`), and mention once that the app can save online (Settings → Save it online). Use the data: test scores by tag and level, review accuracy by tag, lapsed cards, saved words, answers about songs, sentences typed in the story, missions, and free answers waiting to be graded. Grade every free answer in the report. Story sentences marked ✗ may still be right in another wording: check them. After working through the online copy, set `app_data_until` in `profile.json` to its `saved` value, so the next report starts there and nothing is graded twice.
 3. **Run the session** (see Session types). One clear focus per session.
 4. **Assess honestly** using the rubric below. Change a level only when the evidence rule is met.
 5. **Write back.** Update `profile.json` (history entry, weak points, focus, plan, levels if justified). Turn his errors into new cards in `deck.json` (`source: "error"`). Add or adjust tests, sheets or readings when a gap shows up.
@@ -83,7 +85,7 @@ Learner starting point (self-report): understands a lot of Russian and knows man
 
 ```
 index.html  styles.css  sw.js  manifest.webmanifest  icons/
-app.js                   core: storage, audio, cards, tests, reading, writing, report
+app.js                   core: storage, online saving, audio, cards, tests, reading, writing, report
 dict.js                  dictionary: any word form → meaning, grammar, all forms; tappable text
 play.js                  home screen, songs, story, missions; starts the app (boot)
 data/profile.json        tutor memory (Claude edits; app displays)
@@ -270,13 +272,19 @@ Generated, never edit by hand. If a word is missing, or its meaning or stress is
   "strengths": ["…"],
   "focus": ["case:dat"],
   "plan": {"next_session": "…", "milestones": [{"goal": "…", "target_date": "…", "done": false}]},
+  "app_data_until": "2026-12-27T09:15:00.000Z",
   "history": [{"date": "2026-11-08", "type": "setup", "summary": "…", "evidence": {}, "level_changes": []}]
 }
 ```
 
 - `focus`: at most 3 tags. The app shows new cards with these tags first and points practice at them.
 - `weak_points[].status`: `active` | `improving` | `resolved`. Don't delete resolved points; they show progress.
+- `app_data_until` (optional): the `saved` time of the last online copy you worked through. The app starts its next report there.
 - `history` grows by one entry per session; keep summaries to 1–3 sentences with numbers.
+
+## Online saving (app.js)
+
+The app keeps its progress in localStorage (`rc:*`). Once he has connected it (page `#save`), it also writes `progress.json` to his private repo through the GitHub API, about 20 seconds after a change, and merges when two devices saved different things (`merge3`). He makes the key himself; it lives only on his device. Never ask for it, and never put a key, or anything from `data`, into this repo. Pasted lyrics are not uploaded (`LOCAL_ONLY`).
 
 ## Build
 

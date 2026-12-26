@@ -83,13 +83,14 @@ function viewHome() {
       <p class="small muted" style="margin:8px 0 0">One card or one line keeps the streak. ${st.pass ? `Your free day this week was ${fmtDay(st.pass)}.` : 'You also have one free day a week.'}</p>
     </section>
     ${tiles()}
+    ${typeof saveNote === 'function' ? saveNote() : ''}
     <a class="list-item" href="#report"><div><div class="title">Your level and weak points</div><div class="sub">${lvl ? `${esc(lvl)} · what to work on, and Claude's plan` : 'Not assessed yet'}</div></div><div class="right">${lvl ? `<span class="lvl">${esc(lvl)}</span>` : ''}</div></a>
     <section class="card" style="margin-top:12px">
       <div class="eyebrow">Report for Claude</div>
       <p class="small muted" style="margin:4px 0 10px">${esc(reportBlurb())}</p>
       <div class="row gap"><button class="btn" data-act="copy-report">Copy report</button><a class="btn ghost" href="#report">View it</a></div>
     </section>
-    <p class="foot muted tiny">Content ${esc(S.index.version)} · updated ${esc(S.index.built.slice(0, 10))}</p>`;
+    <p class="foot muted tiny">${typeof saveStatus === 'function' && saveStatus().on ? `<span class="save-state">${esc(saveStatus().text)}</span><br>` : ''}Content ${esc(S.index.version)} · updated ${esc(S.index.built.slice(0, 10))}</p>`;
 }
 
 /* ======================================================================

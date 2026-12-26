@@ -15,7 +15,7 @@ Stephan's personal Russian trainer: a small offline-capable web app (PWA) plus a
 - **Writing and speaking**: writing prompts (copy your text to Claude for correction), speaking topics for Claude's voice mode, and shadowing with recording.
 - **Report for Claude**: one tap copies your results (scores by topic, errors, free answers, story lines, saved words) to paste into a Claude chat.
 
-Your progress stays on your phone (export a backup in Settings). Your assessed level and weak points live in `data/profile.json`, which Claude updates after each session.
+Your progress is stored on your phone. If you connect it once (Settings → Save it online), the app also saves it by itself to a private repository in your GitHub account, so a new phone or a second device has everything too, and Claude can read it without a copied report. Without GitHub, "Save a copy" makes a file for iCloud Drive or Google Drive. Your assessed level and weak points live in `data/profile.json`, which Claude updates after each session.
 
 ## How a session with Claude works
 

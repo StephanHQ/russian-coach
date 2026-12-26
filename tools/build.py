@@ -444,6 +444,9 @@ def main():
     if prof.exists():
         hasher.update(prof.read_bytes())
         pr = load_json(prof) or {}
+        until = pr.get("app_data_until")
+        if until is not None and not re.match(r"^\d{4}-\d\d-\d\dT\d\d:\d\d", str(until)):
+            err("data/profile.json", "app_data_until must be a time like 2026-12-27T09:15:00.000Z")
         for k in ("levels", "weak_points", "focus", "plan", "history"):
             if k not in pr:
                 err("data/profile.json", f"missing '{k}'")

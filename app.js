@@ -51,6 +51,8 @@ const words = s => (String(s).match(/[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё
 const hasLatin = s => /[a-z]/i.test(s);
 
 /* ---------- storage ---------- */
+// These stay on this device: the GitHub key, pasted lyrics, and small things that belong to one device.
+const LOCAL_ONLY = new Set(['sync', 'changed', 'lyrics', 'lyricView', 'newToday', 'saveHint']);
 const LS = {
   get(k, d) {
     try {
@@ -64,8 +66,10 @@ const LS = {
     try {
       localStorage.setItem('rc:' + k, JSON.stringify(v));
     } catch {
-      toast('Could not save. Storage is full or blocked; export a backup in Settings.');
+      toast('Could not save. Storage is full or blocked; save a copy in Settings.');
+      return;
     }
+    if (!LOCAL_ONLY.has(k)) saveSoon();
   },
 };
 
@@ -271,11 +275,11 @@ const cefrPos = l => {
 const ROUTES = {
   cards: viewCards, grammar: viewGrammar, sheet: viewSheet, test: viewTest,
   read: viewReadList, reading: viewReading, practice: viewPractice, write: viewWrite, speak: viewSpeak,
-  shadow: viewShadow, report: viewReport, settings: viewSettings,
+  shadow: viewShadow, report: viewReport, settings: viewSettings, save: viewSave,
 }; // home, songs, story and missions are added in play.js
 const TAB_OF = {
   home: 'home', cards: 'cards', grammar: 'grammar', sheet: 'grammar', test: 'grammar', read: 'read', reading: 'read',
-  practice: 'practice', write: 'practice', speak: 'practice', shadow: 'practice', report: 'home', settings: 'home',
+  practice: 'practice', write: 'practice', speak: 'practice', shadow: 'practice', report: 'home', settings: 'home', save: 'home',
 };
 
 async function render() {
@@ -384,7 +388,7 @@ function levelCard() {
   const p = S.profile;
   const assessed = p.assessed && p.overall && p.overall.cefr;
   const placement = LS.get('tests', []).filter(r => r.id === 'placement').pop();
-  const placementSent = placement && (placement.sent || LS.get('lastReport', 0) > placement.ts);
+  const placementSent = placement && (placement.sent || since() > placement.ts);
   const skills = ['reading', 'listening', 'writing', 'speaking', 'grammar', 'vocabulary'];
   const rows = skills
     .map(k => {
@@ -1424,8 +1428,9 @@ function stopRecording() {
 /* ======================================================================
    Progress & report for Claude
    ====================================================================== */
+/** The report starts at the last one he copied, or where Claude stopped reading the online copy. */
 function since() {
-  return LS.get('lastReport', 0);
+  return Math.max(LS.get('lastReport', 0), Date.parse((S.profile && S.profile.app_data_until) || '') || 0);
 }
 function reportBlurb() {
   const s = since();
@@ -1595,8 +1600,9 @@ function viewSettings() {
     </section>
     <section class="card">
       <div class="eyebrow">Your progress data</div>
-      <p class="small muted">Progress is stored on this device only. Export a backup now and then, or to move to another phone.</p>
-      <div class="row gap"><button class="btn" data-act="backup">Export backup</button><label class="btn">Import backup<input type="file" id="s-import" accept="application/json,.json" hidden></label></div>
+      <p class="small muted">${saveStatus().on ? esc(saveStatus().text) : 'Your progress is only on this device.'}</p>
+      <a class="btn block ${saveStatus().on ? '' : 'primary'}" href="#save">${saveStatus().on ? 'Online saving' : 'Save it online'}</a>
+      <div class="row gap"><button class="btn" data-act="backup">Save a copy</button><label class="btn">Load a copy<input type="file" id="s-import" accept="application/json,.json" hidden></label></div>
       <button class="btn danger block" data-act="reset">Reset all progress</button>
     </section>
     <section class="card">
@@ -1621,23 +1627,34 @@ function viewSettings() {
     try {
       const data = JSON.parse(await f.text());
       if (!data || data.app !== 'russian-coach' || typeof data.data !== 'object') throw new Error('not a Russian Coach backup');
-      Object.keys(localStorage).filter(k => k.startsWith('rc:')).forEach(k => localStorage.removeItem(k));
-      Object.entries(data.data).forEach(([k, v]) => localStorage.setItem(k, v));
-      toast('Backup restored.');
+      const keep = k => k === 'rc:sync' || k === 'rc:changed';
+      Object.keys(localStorage).filter(k => k.startsWith('rc:') && !keep(k)).forEach(k => localStorage.removeItem(k));
+      Object.entries(data.data).filter(([k]) => k.startsWith('rc:') && !keep(k)).forEach(([k, v]) => localStorage.setItem(k, v));
+      saveSoon();
+      toast('Copy loaded.');
       setTimeout(() => location.reload(), 600);
     } catch (err) {
-      toast(`Import failed: ${err.message}`);
+      toast(`That didn’t work: ${err.message}`);
     }
   });
   if (TTS.ok && !voices.length) setTimeout(() => location.hash === '#settings' && TTS.voices().length && viewSettings(), 800);
 }
-ACT.backup = () => {
+ACT.backup = async () => {
   const data = {};
-  Object.keys(localStorage).filter(k => k.startsWith('rc:')).forEach(k => (data[k] = localStorage.getItem(k)));
-  const blob = new Blob([JSON.stringify({ app: 'russian-coach', exported: new Date().toISOString(), data }, null, 1)], { type: 'application/json' });
+  Object.keys(localStorage).filter(k => k.startsWith('rc:') && k !== 'rc:sync' && k !== 'rc:changed').forEach(k => (data[k] = localStorage.getItem(k)));
+  const name = `russian-coach-backup-${today()}.json`;
+  const file = new File([JSON.stringify({ app: 'russian-coach', exported: new Date().toISOString(), data }, null, 1)], name, { type: 'application/json' });
+  // On a phone the share sheet can put the file straight into iCloud Drive or Google Drive.
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      return await navigator.share({ files: [file] });
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+    }
+  }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `russian-coach-backup-${today()}.json`;
+  a.href = URL.createObjectURL(file);
+  a.download = name;
   document.body.appendChild(a);
   a.click();
   setTimeout(() => {
@@ -1648,7 +1665,7 @@ ACT.backup = () => {
 ACT.reset = el => {
   if (el.dataset.confirm !== '1') {
     el.dataset.confirm = '1';
-    el.textContent = 'Tap again to delete all progress on this device';
+    el.textContent = saveStatus().on ? 'Tap again to delete it here. The online copy stays' : 'Tap again to delete all progress on this device';
     return;
   }
   Object.keys(localStorage).filter(k => k.startsWith('rc:')).forEach(k => localStorage.removeItem(k));
@@ -1656,6 +1673,311 @@ ACT.reset = el => {
   setTimeout(() => (location.hash = '#home'), 400);
 };
 ACT.reload = () => location.reload();
+
+/* ======================================================================
+   Online saving: a copy of the progress in his private GitHub repository
+   rc:sync = {key, sha, at, checked, err}. sha = the version we last saw online, at = when it was taken from this device.
+   ====================================================================== */
+const ONLINE = { owner: 'StephanHQ', repo: 'russian-coach-progress', file: 'progress.json' };
+const ONLINE_URL = `https://github.com/${ONLINE.owner}/${ONLINE.repo}`;
+const KEY_URL = `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams({ name: 'Russian Coach app', description: 'Saves my Russian Coach progress', target_name: ONLINE.owner, expires_in: '366', contents: 'write' })}`;
+const REPO_URL = `https://github.com/new?${new URLSearchParams({ owner: ONLINE.owner, name: ONLINE.repo, description: 'My Russian Coach progress, saved by the app', visibility: 'private' })}`;
+const syncState = () => LS.get('sync', null) || {};
+const setSync = patch => LS.set('sync', { ...syncState(), ...patch });
+const unsaved = () => LS.get('changed', 0) >= (syncState().at || 0);
+const deviceName = () => (navigator.userAgent.match(/iPhone|iPad|Android/) || ['computer'])[0];
+
+const toB64 = text => {
+  const u = new TextEncoder().encode(text);
+  let b = '';
+  for (let i = 0; i < u.length; i += 0x8000) b += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(b);
+};
+const fromB64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), c => c.charCodeAt(0)));
+
+async function gh(path, body) {
+  const r = await fetch(`https://api.github.com/repos/${ONLINE.owner}/${ONLINE.repo}${path}`, {
+    method: body ? 'PUT' : 'GET',
+    cache: 'no-store',
+    headers: { Authorization: `Bearer ${syncState().key}`, Accept: 'application/vnd.github+json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body && JSON.stringify(body),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.message || `HTTP ${r.status}`), { status: r.status });
+  return j;
+}
+/** Version id of the saved file, or null if nothing has been saved yet. */
+async function onlineSha() {
+  try {
+    const f = (await gh('/contents/')).find(x => x.name === ONLINE.file);
+    return f ? f.sha : null;
+  } catch (e) {
+    if (e.status !== 404) throw e;
+    await gh(''); // an empty repository also answers 404; this throws if it is really missing
+    return null;
+  }
+}
+const onlineData = async sha => JSON.parse(fromB64((await gh(`/git/blobs/${sha}`)).content)).data || {};
+
+function collectProgress() {
+  const data = {};
+  Object.keys(localStorage).filter(k => k.startsWith('rc:') && !LOCAL_ONLY.has(k.slice(3))).sort().forEach(k => (data[k.slice(3)] = LS.get(k.slice(3))));
+  if (data.settings) delete data.settings.voice; // every phone has its own voices
+  return data;
+}
+function applyProgress(data) {
+  const { voice } = LS.get('settings', {});
+  for (const k of new Set([...Object.keys(collectProgress()), ...Object.keys(data)])) {
+    if (LOCAL_ONLY.has(k)) continue;
+    if (data[k] === undefined) localStorage.removeItem(`rc:${k}`);
+    else localStorage.setItem(`rc:${k}`, JSON.stringify(k === 'settings' && voice ? { ...data[k], voice } : data[k]));
+  }
+}
+
+/* ---------- two devices: b = the version both started from, l = here, r = online ---------- */
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+const stamp = x => (x.last ? Date.parse(x.last) + (x.reps || 0) + (x.lapses || 0) : x.ts || x.updated || x.t || 0);
+const keyOf = x => (isObj(x) ? [x.ts ?? x.t ?? '', x.id ?? '', x.scene ?? ''].join('|') : JSON.stringify(x));
+function merge3(b, l, r) {
+  if (same(l, r) || same(r, b)) return l; // only changed here (or deleted here)
+  if (same(l, b)) return r; // only changed online
+  if (l === undefined || r === undefined) return l === undefined ? r : l;
+  if (Array.isArray(l) && Array.isArray(r)) return mergeLists(b, l, r);
+  if (isObj(l) && isObj(r)) {
+    if (stamp(l) || stamp(r)) {
+      const newer = stamp(r) > stamp(l) ? r : l;
+      return Array.isArray(l.log) && Array.isArray(r.log) ? { ...newer, log: mergeLists(b && b.log, l.log, r.log), done: !!(l.done || r.done) } : newer;
+    }
+    const out = {};
+    for (const k of new Set([...Object.keys(l), ...Object.keys(r)])) {
+      const v = merge3(isObj(b) ? b[k] : undefined, l[k], r[k]);
+      if (v !== undefined) out[k] = v;
+    }
+    return out;
+  }
+  return typeof l === 'number' && typeof r === 'number' ? Math.max(l, r) : l;
+}
+function mergeLists(b, l, r) {
+  const map = a => new Map((Array.isArray(a) ? a : []).map(x => [keyOf(x), x]));
+  const [B, L, R] = [map(b), map(l), map(r)];
+  const at = x => (isObj(x) ? x.ts ?? x.t ?? 0 : x);
+  return [...new Set([...L.keys(), ...R.keys()])]
+    .map(k => merge3(B.get(k), L.get(k), R.get(k)))
+    .filter(v => v !== undefined)
+    .sort((p, q) => (at(p) < at(q) ? -1 : at(p) > at(q) ? 1 : 0));
+}
+
+/** One round: look online, merge if another device saved something, upload what is new here. */
+async function saveRound(tries = 0) {
+  const { sha: seen, checked = 0 } = syncState();
+  // Looked a moment ago? Then upload straight away: GitHub refuses (409) if another device was faster, and we look again.
+  const sha = !tries && seen && unsaved() && Date.now() - checked < 600000 ? seen : await onlineSha();
+  let remote = null;
+  let base = {};
+  if (sha && sha !== seen) {
+    remote = await onlineData(sha);
+    if (seen) base = await onlineData(seen).catch(() => ({}));
+  }
+  await loadStory().catch(() => {});
+  // Nothing waits between here and applyProgress, so a tap in the meantime can't get lost.
+  const taken = Date.now();
+  let data = collectProgress();
+  let pulled = false;
+  if (remote) {
+    const merged = merge3(base, data, remote);
+    applyProgress(merged);
+    pulled = !same(collectProgress(), data);
+    data = collectProgress();
+  }
+  if (remote ? same(data, remote) : sha && !unsaved()) {
+    setSync({ sha, at: taken, checked: taken, err: '' });
+    return { pulled };
+  }
+  let report = '';
+  try {
+    report = buildReport(false);
+  } catch {
+    /* the data matters more than the summary */
+  }
+  const head = JSON.stringify({ v: 1, saved: new Date(taken).toISOString(), device: deviceName(), report });
+  const text = `${head.slice(0, -1)},\n"data": {\n${Object.entries(data).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n')}\n}}\n`; // one line per kind of data
+  try {
+    const r = await gh(`/contents/${ONLINE.file}`, { message: `progress ${today()} (${deviceName()})`, content: toB64(text), ...(sha ? { sha } : {}) });
+    setSync({ sha: r.content.sha, at: taken, checked: taken, err: '' });
+  } catch (e) {
+    // another device was faster: look again and merge
+    if ((e.status === 409 || e.status === 422) && tries < 3) {
+      if (remote) setSync({ sha });
+      const next = await saveRound(tries + 1);
+      return { pulled: pulled || next.pulled };
+    }
+    throw e;
+  }
+  return { pulled };
+}
+const saveProblem = e => (e.status === 401 ? 'key' : e.status === 403 || e.status === 404 ? 'rights' : 'net');
+let saving = null;
+let saveTimer = null;
+let firstChange = 0;
+/** Save now, in the background. Never throws; problems show up on the home screen and in Settings. */
+function saveNow() {
+  clearTimeout(saveTimer);
+  firstChange = 0;
+  const st = syncState();
+  // With a dead key, ask GitHub only once an hour: it blocks an account after many wrong logins.
+  if (!st.key || (saveStatus().bad && Date.now() - (st.tried || 0) < 3600000)) return Promise.resolve(null);
+  if (saving) return saving.then(() => (unsaved() ? saveNow() : null));
+  const wasBad = saveStatus().bad;
+  saving = saveRound()
+    .catch(e => {
+      console.warn('Online saving:', e.message);
+      if (syncState().key) setSync({ err: saveProblem(e), tried: Date.now() });
+      return null;
+    })
+    .then(res => {
+      saving = null;
+      const home = /^#?(home)?$/.test(location.hash);
+      if (home && ((res && res.pulled) || saveStatus().bad !== wasBad)) viewHome();
+      document.querySelectorAll('.save-state').forEach(el => (el.textContent = saveStatus().text));
+      return res;
+    });
+  return saving;
+}
+/** Called on every change: saves about 20 seconds after the last one, and at least every 90 seconds. */
+function saveSoon() {
+  try {
+    localStorage.setItem('rc:changed', String(Date.now()));
+  } catch {
+    /* LS.set has already told him */
+  }
+  if (!syncState().key) return;
+  firstChange = firstChange || Date.now();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, Math.max(1000, Math.min(20000, firstChange + 90000 - Date.now())));
+}
+document.addEventListener('visibilitychange', () => {
+  const st = syncState();
+  if (st.key && (unsaved() || (!document.hidden && Date.now() - (st.checked || 0) > 300000))) saveNow();
+});
+addEventListener('online', () => unsaved() && saveNow());
+
+function saveStatus() {
+  const st = syncState();
+  if (!st.key) return { on: false, bad: false, text: '' };
+  const day = st.at ? localDate(new Date(st.at)) : '';
+  const when = st.at ? `${day === today() ? 'today' : fmtDay(day)}, ${new Date(st.at).toTimeString().slice(0, 5)}` : '';
+  const last = when ? ` Last saved ${when}.` : '';
+  if (st.err === 'key') return { on: true, bad: true, text: `Your GitHub key has run out or was deleted.${last}` };
+  if (st.err === 'rights') return { on: true, bad: true, text: `The key can’t open ${ONLINE.repo} any more.${last}` };
+  if (st.err === 'net') return { on: true, bad: false, text: `Saves as soon as GitHub can be reached.${last}` };
+  return { on: true, bad: false, text: when ? `Saved online ${when}.` : 'Saving…' };
+}
+/** The line on the home screen: an offer, a problem, or nothing. */
+function saveNote() {
+  const s = saveStatus();
+  const item = (title, sub, right = '') => `<a class="list-item" href="#save"><div><div class="title">${title}</div><div class="sub">${esc(sub)}</div></div><div class="right">${right}</div></a>`;
+  if (s.bad) return item('Online saving has stopped', s.text, '<span class="badge warn">fix</span>');
+  if (!s.on && LS.get('saveHint', 0) < Date.now()) return item('Save your progress online', 'It is only on this phone now. You set it up once, in about 3 minutes.');
+  return '';
+}
+
+const outLink = (url, text, cls = '') => `<a class="btn block ${cls}" href="${esc(url)}" target="_blank" rel="noopener">${text}</a>`;
+function viewSave() {
+  const s = saveStatus();
+  const keyCard = n => `<section class="card"><div class="eyebrow">${n ? `Step ${n}` : 'New key'}</div><b>Make a key for it</b>
+      <ol class="steps small"><li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b>${ONLINE.repo}</b>.</li><li>Tap <b>Generate token</b> at the bottom. The rest is filled in.</li><li>Copy the key. It starts with github_pat_.</li></ol>
+      ${outLink(KEY_URL, 'Make the key on GitHub', 'primary')}</section>
+    <section class="card"><div class="eyebrow">${n ? `Step ${n + 1}` : 'Then'}</div><b>Paste the key here</b>
+      <input id="save-key" class="field" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub key">
+      <div id="save-msg" class="small" role="status"></div>
+      <div class="row gap" style="margin-top:10px"><button class="btn primary" data-act="save-connect">Connect</button><button class="btn" data-act="save-paste">Paste</button></div>
+      <p class="small muted" style="margin-bottom:0">The key opens only this one folder, and it stays on this device.</p></section>`;
+  const top = '<p class="small" style="margin:4px 2px 10px"><a href="#settings">← Settings</a></p><h1 class="page">Online saving</h1>';
+  if (s.on && !s.bad) {
+    main.innerHTML = `${top}
+      <section class="card"><b>✓ Connected</b><p class="small save-state" style="margin:4px 0 0">${esc(s.text)}</p><p class="small muted">It saves by itself while you use the app.</p>
+        <div class="row gap"><button class="btn" data-act="save-now">Save now</button><a class="btn ghost" href="${ONLINE_URL}" target="_blank" rel="noopener">See the file</a></div></section>
+      <section class="card"><div class="eyebrow">No more copying reports</div><b>Let Claude read it</b>
+        <ol class="steps small"><li>Choose your account on the page.</li><li>Under <b>Repository access</b>, add <b>${ONLINE.repo}</b> and save.</li></ol>
+        ${outLink('https://github.com/apps/claude/installations/select_target', 'Open GitHub')}
+        <p class="small muted" style="margin-bottom:0">Then just ask Claude for a Russian lesson. It looks at your progress itself.</p></section>
+      <section class="card"><div class="eyebrow">New phone or second device</div><p class="small" style="margin:4px 0 0">Open the app there, tap “Save your progress online” and do steps 2 and 3. Your progress appears, and both devices stay the same. Only pasted lyrics don’t move.</p></section>
+      <button class="btn danger block" data-act="save-off">Disconnect this device</button>`;
+    return;
+  }
+  main.innerHTML = `${top}
+    ${s.bad
+      ? `<section class="card"><div class="fb bad" style="margin:0"><b class="head">Online saving has stopped</b><div class="small">${esc(s.text)} Nothing is lost: it goes on as soon as you paste a new key.</div></div></section>${keyCard(0)}`
+      : `<p class="small" style="margin:-6px 4px 12px">Your progress goes into a private folder in your GitHub account. You set it up once, then it saves by itself. A new phone gets everything back, except lyrics you pasted.</p>
+    <section class="card"><div class="eyebrow">Step 1</div><b>Make the private folder</b><p class="small">GitHub calls it a repository. The page is already filled in: scroll down and tap <b>Create repository</b>.</p>
+      ${outLink(REPO_URL, 'Create it on GitHub', 'primary')}<p class="small muted" style="margin-bottom:0">If GitHub asks, sign in as ${ONLINE.owner}. Already done on another device? Go to step 2.</p></section>
+    ${keyCard(2)}
+    <section class="card"><div class="eyebrow">Without GitHub</div><p class="small" style="margin:4px 0 10px">You can also save a copy by hand, for example to iCloud Drive.</p><button class="btn block" data-act="backup">Save a copy</button></section>
+    <button class="btn ghost block" data-act="save-later">Not now</button>`}`;
+}
+ACT['save-paste'] = async () => {
+  const box = document.getElementById('save-key');
+  try {
+    box.value = (await navigator.clipboard.readText()).trim();
+  } catch {
+    box.focus();
+    toast('Hold your finger in the box and choose Paste.');
+  }
+};
+ACT['save-connect'] = async el => {
+  const msg = document.getElementById('save-msg');
+  const say = t => (msg.innerHTML = `<div class="fb bad" style="margin:10px 0 0">${t}</div>`);
+  const key = document.getElementById('save-key').value.trim();
+  if (!/^github_pat_\w{20,}$/.test(key)) return say('That isn’t the key yet. It starts with <b>github_pat_</b> and is one long word.');
+  if (saving) await saving;
+  const old = syncState();
+  el.disabled = true;
+  el.textContent = 'Connecting…';
+  LS.set('sync', { ...old, key, err: '' });
+  try {
+    const repo = await gh('');
+    if (!repo.private) throw Object.assign(new Error('public'), { status: 'public' });
+    const { pulled } = await saveRound();
+    toast(pulled ? 'Connected. Your saved progress is on this device now.' : 'Connected. Your progress is saved online.');
+    viewSave();
+    window.scrollTo(0, 0);
+  } catch (e) {
+    if (old.key) LS.set('sync', old);
+    else localStorage.removeItem('rc:sync');
+    el.disabled = false;
+    el.textContent = 'Connect';
+    say(
+      {
+        401: 'GitHub doesn’t know this key. Copy the whole key again and paste it.',
+        403: 'This key can’t write. Make a new one with the button in the step above: it sets “Contents” to “Read and write”.',
+        404: `The key can’t see <b>${ONLINE.repo}</b>. Is the folder there, and did you pick it under “Only select repositories”?`,
+        public: `<b>${ONLINE.repo}</b> is public, so nothing was saved. Make it private on GitHub first: Settings → Change visibility.`,
+      }[e.status] || 'GitHub can’t be reached right now. Try again in a minute.'
+    );
+  }
+};
+ACT['save-now'] = async el => {
+  el.disabled = true;
+  el.textContent = 'Saving…';
+  localStorage.setItem('rc:changed', String(Date.now()));
+  await saveNow();
+  if (location.hash === '#save') viewSave();
+};
+ACT['save-off'] = el => {
+  if (el.dataset.confirm !== '1') {
+    el.dataset.confirm = '1';
+    el.textContent = 'Tap again. The online copy stays';
+    return;
+  }
+  localStorage.removeItem('rc:sync');
+  viewSave();
+};
+ACT['save-later'] = () => {
+  LS.set('saveHint', Date.now() + 60 * 86400000);
+  toast('You’ll find it in Settings.');
+  location.hash = '#home';
+};
 
 /* ======================================================================
    Boot
@@ -1675,7 +1997,10 @@ async function boot() {
     return;
   }
   await render();
+  setTimeout(saveNow, 1200);
   setTimeout(prefetchAll, 2000);
+  // Ask the browser not to clear the app's data when space runs low (installed app only: no question pops up).
+  if ((navigator.standalone || matchMedia('(display-mode: standalone)').matches) && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
