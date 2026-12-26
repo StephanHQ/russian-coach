@@ -366,6 +366,13 @@
         "vocabulary: none → A2 (initial, low confidence, trend up)",
         "overall: none → A2 / ТБУ (low confidence); placement complete"
       ]
+    },
+    {
+      "date": "2026-12-27",
+      "type": "setup",
+      "summary": "App update, no assessment. He asked for more fun and for Russian music videos with tappable words. New: 9 music videos, story «Ночной поезд» (2 episodes), 6 speaking missions, a home screen with one thing to do today, one free day a week for the streak, and an offline dictionary that shows meaning and grammar of any word.",
+      "evidence": {},
+      "level_changes": []
     }
   ]
 }

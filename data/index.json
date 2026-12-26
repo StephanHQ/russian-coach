@@ -370,8 +370,136 @@
    "questions": 7
   }
  ],
- "version": "85a873dea3",
- "built": "2026-11-18T21:55:22Z",
+ "songs": [
+  {
+   "id": "po-volnam",
+   "title": "По волнам",
+   "title_en": "Over the waves",
+   "artist": "Burito",
+   "year": 2017,
+   "level": "A2"
+  },
+  {
+   "id": "plachu-na-tehno",
+   "title": "Плачу на техно",
+   "title_en": "Crying at techno",
+   "artist": "Cream Soda & ХЛЕБ",
+   "year": 2020,
+   "level": "A2"
+  },
+  {
+   "id": "venera-yupiter",
+   "title": "Венера-Юпитер",
+   "title_en": "Venus and Jupiter",
+   "artist": "Ваня Дмитриенко",
+   "year": 2021,
+   "level": "A2"
+  },
+  {
+   "id": "pokinula-chat",
+   "title": "Покинула чат",
+   "title_en": "She left the chat",
+   "artist": "Клава Кока",
+   "year": 2020,
+   "level": "A2"
+  },
+  {
+   "id": "lyubimka",
+   "title": "Любимка",
+   "title_en": "Sweetheart",
+   "artist": "NILETTO",
+   "year": 2019,
+   "level": "A2"
+  },
+  {
+   "id": "life",
+   "title": "Life",
+   "title_en": "Life",
+   "artist": "Zivert",
+   "year": 2019,
+   "level": "B1"
+  },
+  {
+   "id": "tsaritsa",
+   "title": "Царица",
+   "title_en": "Queen",
+   "artist": "ANNA ASTI",
+   "year": 2023,
+   "level": "B1"
+  },
+  {
+   "id": "poezda",
+   "title": "Поезда",
+   "title_en": "Trains",
+   "artist": "Женя Трофимов, Комната культуры, Баста",
+   "year": 2025,
+   "level": "B1"
+  },
+  {
+   "id": "sansara",
+   "title": "Сансара",
+   "title_en": "Samsara",
+   "artist": "Баста",
+   "year": 2017,
+   "level": "B1"
+  }
+ ],
+ "missions": [
+  {
+   "id": "ms-01",
+   "title": "The broken phone",
+   "title_ru": "Сломанный телефон",
+   "level": "A2"
+  },
+  {
+   "id": "ms-02",
+   "title": "Who ate the cake?",
+   "title_ru": "Кто съел торт?",
+   "level": "A2"
+  },
+  {
+   "id": "ms-03",
+   "title": "The last train",
+   "title_ru": "Последний поезд",
+   "level": "A2"
+  },
+  {
+   "id": "ms-04",
+   "title": "The secret party",
+   "title_ru": "Тайная вечеринка",
+   "level": "A2"
+  },
+  {
+   "id": "ms-05",
+   "title": "Taxi without a map",
+   "title_ru": "Такси без карты",
+   "level": "A2"
+  },
+  {
+   "id": "ms-06",
+   "title": "The dream flat",
+   "title_ru": "Квартира мечты",
+   "level": "B1"
+  }
+ ],
+ "episodes": [
+  {
+   "id": "train-1",
+   "n": 1,
+   "title": "Чужая сумка",
+   "title_en": "Somebody else's bag",
+   "level": "A2"
+  },
+  {
+   "id": "train-2",
+   "n": 2,
+   "title": "Фотография",
+   "title_en": "The photograph",
+   "level": "A2"
+  }
+ ],
+ "version": "615d687784",
+ "built": "2026-12-26T23:37:42Z",
  "deck": 159,
  "writing": 12,
  "speaking": 12,

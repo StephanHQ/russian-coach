@@ -1,0 +1,769 @@
+{
+ "songs": [
+  {
+   "id": "po-volnam",
+   "artist": "Burito",
+   "title": "По волнам",
+   "title_en": "Over the waves",
+   "year": 2017,
+   "level": "A2",
+   "youtube": "jqyJ4xW2gb0",
+   "about": [
+    {
+     "ru": "Герой песни живёт в большом городе.",
+     "en": "The hero of the song lives in a big city."
+    },
+    {
+     "ru": "Вокруг много людей и яркого света, но ему одиноко.",
+     "en": "There are lots of people and bright lights around, but he is lonely."
+    },
+    {
+     "ru": "Он чувствует себя чужим.",
+     "en": "He feels like a stranger."
+    },
+    {
+     "ru": "Он хочет уйти отсюда вместе с любимой девушкой.",
+     "en": "He wants to leave this place together with the girl he loves."
+    },
+    {
+     "ru": "Он готов идти к ней даже по волнам.",
+     "en": "He is ready to walk to her even over the waves."
+    }
+   ],
+   "words": [
+    {
+     "w": "вокруг",
+     "en": "around"
+    },
+    {
+     "w": "волнам",
+     "en": "waves (по волнам)"
+    },
+    {
+     "w": "громче",
+     "en": "louder"
+    },
+    {
+     "w": "долго",
+     "en": "for a long time"
+    },
+    {
+     "w": "знаю",
+     "en": "I know"
+    },
+    {
+     "w": "люди",
+     "en": "people"
+    },
+    {
+     "w": "маяки",
+     "en": "lighthouses"
+    },
+    {
+     "w": "рукам",
+     "en": "hands (к рукам)"
+    },
+    {
+     "w": "сети",
+     "en": "nets"
+    }
+   ],
+   "grammar": [
+    {
+     "tag": "case:dat",
+     "title": "по + dative",
+     "text": "The title is a dative plural: волна → по волнам. Use по for moving along or around something: идти по улице, гулять по городу."
+    },
+    {
+     "tag": "syn:impersonal",
+     "title": "ему одиноко",
+     "text": "How somebody feels: dative + adverb, no verb needed. Мне одиноко, ему грустно, нам весело."
+    }
+   ],
+   "ask": {
+    "ru": "Где вам хорошо: в большом городе, в лесу или на море? Почему?",
+    "en": "Where do you feel good: in a big city, in the forest or by the sea? Why?"
+   }
+  },
+  {
+   "id": "plachu-na-tehno",
+   "artist": "Cream Soda & ХЛЕБ",
+   "title": "Плачу на техно",
+   "title_en": "Crying at techno",
+   "year": 2020,
+   "level": "A2",
+   "youtube": "L1Snj1Pt-Hs",
+   "about": [
+    {
+     "ru": "Весной 2020 года все сидели дома: был карантин.",
+     "en": "In spring 2020 everybody stayed at home: there was a lockdown."
+    },
+    {
+     "ru": "В клипе соседи устроили вечеринку, но каждый танцует на своём балконе.",
+     "en": "In the video the neighbours throw a party, but each of them dances on their own balcony."
+    },
+    {
+     "ru": "Музыка весёлая, а история грустная.",
+     "en": "The music is cheerful, but the story is sad."
+    },
+    {
+     "ru": "Парень приходит в клуб и видит там бывшую девушку с другим.",
+     "en": "A guy comes to a club and sees his ex-girlfriend there with somebody else."
+    },
+    {
+     "ru": "Все танцуют, а он плачет.",
+     "en": "Everyone is dancing, and he is crying."
+    }
+   ],
+   "words": [
+    {
+     "w": "знакомый",
+     "en": "familiar"
+    },
+    {
+     "w": "купить",
+     "en": "to buy"
+    },
+    {
+     "w": "мечтали",
+     "en": "dreamed (we, they)"
+    },
+    {
+     "w": "найти",
+     "en": "to find"
+    },
+    {
+     "w": "плачу",
+     "en": "I cry"
+    },
+    {
+     "w": "рядом",
+     "en": "nearby"
+    },
+    {
+     "w": "слёзы",
+     "en": "tears"
+    },
+    {
+     "w": "снова",
+     "en": "again"
+    },
+    {
+     "w": "уснуть",
+     "en": "to fall asleep"
+    }
+   ],
+   "grammar": [
+    {
+     "tag": "verb:conj",
+     "title": "плакать → я плачу",
+     "text": "к becomes ч in all present forms: плачу, плачешь, плачут. Listen for the stress: пла́чу = I cry, but плачу́ = I pay (платить)."
+    },
+    {
+     "tag": "case:prep",
+     "title": "на + event",
+     "text": "Events take на + prepositional: на вечеринке, на концерте, на работе. Техно never changes, so it is simply на техно."
+    }
+   ],
+   "ask": {
+    "ru": "Что вы делали весной 2020 года?",
+    "en": "What did you do in spring 2020?"
+   }
+  },
+  {
+   "id": "venera-yupiter",
+   "artist": "Ваня Дмитриенко",
+   "title": "Венера-Юпитер",
+   "title_en": "Venus and Jupiter",
+   "year": 2021,
+   "level": "A2",
+   "youtube": "u2XDNUHL_JM",
+   "about": [
+    {
+     "ru": "Ване Дмитриенко было пятнадцать лет, когда эта песня стала хитом.",
+     "en": "Vanya Dmitrienko was fifteen when this song became a hit."
+    },
+    {
+     "ru": "Он поёт о парне и девушке, которые совсем не похожи друг на друга.",
+     "en": "He sings about a boy and a girl who are not at all alike."
+    },
+    {
+     "ru": "Он сравнивает их с двумя планетами и с двумя городами: Москвой и Петербургом.",
+     "en": "He compares them with two planets and with two cities, Moscow and Petersburg."
+    },
+    {
+     "ru": "Может быть, они не будут счастливы.",
+     "en": "Maybe they will not be happy."
+    },
+    {
+     "ru": "Но он всё равно хочет быть рядом с ней.",
+     "en": "But he still wants to be near her."
+    }
+   ],
+   "words": [
+    {
+     "w": "вместе",
+     "en": "together"
+    },
+    {
+     "w": "дышать",
+     "en": "to breathe"
+    },
+    {
+     "w": "люди",
+     "en": "people"
+    },
+    {
+     "w": "место",
+     "en": "place"
+    },
+    {
+     "w": "невеста",
+     "en": "bride"
+    },
+    {
+     "w": "орбите",
+     "en": "orbit (на орбите)"
+    },
+    {
+     "w": "сердцу",
+     "en": "heart (к сердцу)"
+    },
+    {
+     "w": "счастье",
+     "en": "happiness"
+    },
+    {
+     "w": "телефоне",
+     "en": "phone (в телефоне)"
+    }
+   ],
+   "grammar": [
+    {
+     "tag": "case:inst",
+     "title": "с + instrumental",
+     "text": "сравнивать с чем? С планетой, с городом, с двумя городами. In the same way: рядом с ней, вместе с друзьями."
+    },
+    {
+     "tag": "verb:future",
+     "title": "не будут счастливы",
+     "text": "Future of быть: буду, будешь, будет, будем, будете, будут. A second verb after it must be imperfective: буду читать."
+    }
+   ],
+   "ask": {
+    "ru": "Какой город похож на вас? Почему?",
+    "en": "Which city is like you? Why?"
+   }
+  },
+  {
+   "id": "pokinula-chat",
+   "artist": "Клава Кока",
+   "title": "Покинула чат",
+   "title_en": "She left the chat",
+   "year": 2020,
+   "level": "A2",
+   "youtube": "xfT645b6l0s",
+   "about": [
+    {
+     "ru": "«Покинула чат» — так пишут в мессенджерах, когда девушка выходит из группы.",
+     "en": "“Left the chat”: messaging apps show this when a girl leaves a group."
+    },
+    {
+     "ru": "Здесь она уходит не только из чата, но и от парня.",
+     "en": "Here she leaves not only the chat but also the guy."
+    },
+    {
+     "ru": "Он скучает по ней и хочет всё вернуть.",
+     "en": "He misses her and wants everything back."
+    },
+    {
+     "ru": "Но она уже всё решила.",
+     "en": "But she has already made up her mind."
+    },
+    {
+     "ru": "В клипе Клава падает из самолёта, и съёмки продолжались двадцать часов!",
+     "en": "In the video Klava falls out of a plane, and the shoot took twenty hours!"
+    }
+   ],
+   "words": [
+    {
+     "w": "боль",
+     "en": "pain"
+    },
+    {
+     "w": "вокруг",
+     "en": "around"
+    },
+    {
+     "w": "девчат",
+     "en": "girls (много девчат)"
+    },
+    {
+     "w": "колонки",
+     "en": "loudspeakers"
+    },
+    {
+     "w": "молчат",
+     "en": "are silent"
+    },
+    {
+     "w": "назад",
+     "en": "back"
+    },
+    {
+     "w": "пришлю",
+     "en": "I will send"
+    },
+    {
+     "w": "скучаешь",
+     "en": "you miss me"
+    },
+    {
+     "w": "тусовках",
+     "en": "parties (на тусовках)"
+    }
+   ],
+   "grammar": [
+    {
+     "tag": "verb:past",
+     "title": "покинул / покинула",
+     "text": "The past agrees with the person. A woman says я покинула, я решила. A man says я покинул, я решил. For several people: они покинули."
+    },
+    {
+     "tag": "case:acc",
+     "title": "покинуть что?",
+     "text": "The object is accusative: чат, группу, страну. You only see it on feminine nouns: группа → группу."
+    }
+   ],
+   "ask": {
+    "ru": "Вы когда-нибудь выходили из чата? Что случилось?",
+    "en": "Have you ever left a chat? What happened?"
+   }
+  },
+  {
+   "id": "lyubimka",
+   "artist": "NILETTO",
+   "title": "Любимка",
+   "title_en": "Sweetheart",
+   "year": 2019,
+   "level": "A2",
+   "youtube": "xSgT4ZtT5M0",
+   "about": [
+    {
+     "ru": "«Любимка» — ласковое слово для любимого человека.",
+     "en": "“Lyubimka” is an affectionate word for someone you love."
+    },
+    {
+     "ru": "Но в этой песне парень и девушка всё время ссорятся.",
+     "en": "But in this song the guy and the girl quarrel all the time."
+    },
+    {
+     "ru": "Их отношения похожи на видеоигру: каждый день новый бой.",
+     "en": "Their relationship is like a video game: a new fight every day."
+    },
+    {
+     "ru": "Он понимает, что зря тратит на неё время.",
+     "en": "He understands that he is wasting his time on her."
+    },
+    {
+     "ru": "И всё-таки он не может её забыть.",
+     "en": "And still he cannot forget her."
+    }
+   ],
+   "words": [
+    {
+     "w": "вампир",
+     "en": "vampire"
+    },
+    {
+     "w": "любимка",
+     "en": "sweetheart"
+    },
+    {
+     "w": "между",
+     "en": "between"
+    },
+    {
+     "w": "нами",
+     "en": "us (между нами)"
+    },
+    {
+     "w": "первом",
+     "en": "first (в первом)"
+    },
+    {
+     "w": "попадаешь",
+     "en": "you hit"
+    },
+    {
+     "w": "просто",
+     "en": "just, simply"
+    },
+    {
+     "w": "сердце",
+     "en": "heart"
+    },
+    {
+     "w": "трачу",
+     "en": "I spend, waste"
+    }
+   ],
+   "grammar": [
+    {
+     "tag": "case:acc",
+     "title": "всё время, каждый день",
+     "text": "How long and how often take the accusative without a preposition: всё время, каждый день, всю неделю, каждую субботу."
+    },
+    {
+     "tag": "case:acc",
+     "title": "на + accusative",
+     "text": "тратить время на что? На игру, на неё. The same with похож: похож на брата, похожи на видеоигру."
+    }
+   ],
+   "ask": {
+    "ru": "Как вы ласково называете любимых людей?",
+    "en": "What affectionate names do you use for the people you love?"
+   }
+  },
+  {
+   "id": "life",
+   "artist": "Zivert",
+   "title": "Life",
+   "title_en": "Life",
+   "year": 2019,
+   "level": "B1",
+   "youtube": "9LtaOKsbhBk",
+   "about": [
+    {
+     "ru": "Юлия Зиверт раньше работала стюардессой.",
+     "en": "Yulia Zivert used to work as a flight attendant."
+    },
+    {
+     "ru": "Музыкой она начала заниматься только в двадцать пять лет.",
+     "en": "She only took up music at the age of twenty-five."
+    },
+    {
+     "ru": "«Life» — песня о свободе: никто не решает за тебя, как жить.",
+     "en": "“Life” is a song about freedom: nobody decides for you how to live."
+    },
+    {
+     "ru": "Бывают хорошие дни и плохие, но не надо жалеть о прошлом.",
+     "en": "There are good days and bad days, but there is no need to regret the past."
+    },
+    {
+     "ru": "Надо просто наслаждаться моментом.",
+     "en": "You should just enjoy the moment."
+    }
+   ],
+   "words": [
+    {
+     "w": "вновь",
+     "en": "again"
+    },
+    {
+     "w": "жизнь",
+     "en": "life"
+    },
+    {
+     "w": "кайф",
+     "en": "a buzz, pleasure (slang)"
+    },
+    {
+     "w": "любовь",
+     "en": "love"
+    },
+    {
+     "w": "миг",
+     "en": "moment"
+    },
+    {
+     "w": "назад",
+     "en": "back"
+    },
+    {
+     "w": "подряд",
+     "en": "in a row"
+    },
+    {
+     "w": "полоса",
+     "en": "streak, stripe"
+    },
+    {
+     "w": "события",
+     "en": "events"
+    }
+   ],
+   "grammar": [
+    {
+     "tag": "case:inst",
+     "title": "заниматься музыкой",
+     "text": "заниматься takes the instrumental without с: заниматься музыкой, спортом, историей. So do наслаждаться моментом and работать стюардессой."
+    },
+    {
+     "tag": "modal",
+     "title": "не надо жалеть",
+     "text": "надо + infinitive: надо жить, не надо жалеть. The person stands in the dative: мне надо идти."
+    }
+   ],
+   "ask": {
+    "ru": "Чем вы занимаетесь, когда у вас свободный день?",
+    "en": "What do you do when you have a day off?"
+   }
+  },
+  {
+   "id": "tsaritsa",
+   "artist": "ANNA ASTI",
+   "title": "Царица",
+   "title_en": "Queen",
+   "year": 2023,
+   "level": "B1",
+   "youtube": "d8-3ffuTTZ8",
+   "about": [
+    {
+     "ru": "«Царица» была одной из самых популярных песен 2023 года.",
+     "en": "“Tsaritsa” was one of the most popular songs of 2023."
+    },
+    {
+     "ru": "Она о девушке, которой не везло в любви.",
+     "en": "It is about a girl who was unlucky in love."
+    },
+    {
+     "ru": "Неудачные романы многому её научили.",
+     "en": "Her failed love affairs taught her a lot."
+    },
+    {
+     "ru": "Раньше она плакала, а теперь стала сильной.",
+     "en": "She used to cry, but now she has become strong."
+    },
+    {
+     "ru": "Она танцует, и все смотрят только на неё.",
+     "en": "She is dancing, and everyone looks only at her."
+    }
+   ],
+   "words": [
+    {
+     "w": "взгляд",
+     "en": "look, glance"
+    },
+    {
+     "w": "взрослой",
+     "en": "grown-up (стала взрослой)"
+    },
+    {
+     "w": "дискотеке",
+     "en": "disco (на дискотеке)"
+    },
+    {
+     "w": "камень",
+     "en": "stone"
+    },
+    {
+     "w": "комфорта",
+     "en": "comfort (зона комфорта)"
+    },
+    {
+     "w": "плачешь",
+     "en": "you cry"
+    },
+    {
+     "w": "сердце",
+     "en": "heart"
+    },
+    {
+     "w": "спорта",
+     "en": "sport (вид спорта)"
+    },
+    {
+     "w": "тренер",
+     "en": "coach"
+    }
+   ],
+   "grammar": [
+    {
+     "tag": "case:inst",
+     "title": "стать + instrumental",
+     "text": "стать кем? Каким? Она стала сильной, он стал врачом. The same after быть in the past and future: он будет врачом."
+    },
+    {
+     "tag": "syn:relative",
+     "title": "девушка, которой…",
+     "text": "который takes its gender from the noun before it and its case from its own clause: ей не везло → девушка, которой не везло."
+    }
+   ],
+   "ask": {
+    "ru": "Какая песня поднимает вам настроение? Почему?",
+    "en": "Which song lifts your mood? Why?"
+   }
+  },
+  {
+   "id": "poezda",
+   "artist": "Женя Трофимов, Комната культуры, Баста",
+   "title": "Поезда",
+   "title_en": "Trains",
+   "year": 2025,
+   "level": "B1",
+   "youtube": "f2CyNArpWj0",
+   "about": [
+    {
+     "ru": "Женя Трофимов написал эту песню за двадцать минут.",
+     "en": "Zhenya Trofimov wrote this song in twenty minutes."
+    },
+    {
+     "ru": "В 2024 году она попала в российские чарты, а потом её спел и рэпер Баста.",
+     "en": "In 2024 it got into the Russian charts, and then the rapper Basta sang it too."
+    },
+    {
+     "ru": "Герой всё время в дороге и был уже во многих городах.",
+     "en": "The hero is always on the road and has already been to many cities."
+    },
+    {
+     "ru": "Из-за поездов они с любимой часто ссорятся.",
+     "en": "Because of the trains he and his girlfriend often quarrel."
+    },
+    {
+     "ru": "Но он покупает билет и едет к ней.",
+     "en": "But he buys a ticket and goes to her."
+    }
+   ],
+   "words": [
+    {
+     "w": "билеты",
+     "en": "tickets"
+    },
+    {
+     "w": "вернусь",
+     "en": "I will come back"
+    },
+    {
+     "w": "вокзал",
+     "en": "railway station"
+    },
+    {
+     "w": "города",
+     "en": "cities"
+    },
+    {
+     "w": "дорогу",
+     "en": "way, road (accusative)"
+    },
+    {
+     "w": "навсегда",
+     "en": "forever"
+    },
+    {
+     "w": "пульс",
+     "en": "pulse"
+    },
+    {
+     "w": "пустой",
+     "en": "empty"
+    },
+    {
+     "w": "рельсы",
+     "en": "rails"
+    }
+   ],
+   "grammar": [
+    {
+     "tag": "verb:motion",
+     "title": "едет, not идёт",
+     "text": "By train, car or bus it is ехать: он едет к ней. On foot it is идти. A plan for tomorrow: завтра я поеду к ней."
+    },
+    {
+     "tag": "case:dat",
+     "title": "к + dative",
+     "text": "Going to a person is к + dative: к ней, к другу, к врачу. Going to a place is в or на + accusative: в город, на вокзал."
+    }
+   ],
+   "ask": {
+    "ru": "Куда вы поедете на поезде в следующий раз?",
+    "en": "Where will you go by train next time?"
+   }
+  },
+  {
+   "id": "sansara",
+   "artist": "Баста",
+   "title": "Сансара",
+   "title_en": "Samsara",
+   "year": 2017,
+   "level": "B1",
+   "youtube": "aiCL0-U9WxI",
+   "about": [
+    {
+     "ru": "Сансара — слово из индийской философии: жизнь идёт по кругу.",
+     "en": "Samsara is a word from Indian philosophy: life goes in a circle."
+    },
+    {
+     "ru": "Баста поёт о семье и о времени.",
+     "en": "Basta sings about family and about time."
+    },
+    {
+     "ru": "Люди уходят, но остаются их дети и внуки.",
+     "en": "People pass on, but their children and grandchildren remain."
+    },
+    {
+     "ru": "Он верит, что новое поколение будет лучше.",
+     "en": "He believes that the new generation will be better."
+    },
+    {
+     "ru": "В записи участвовали ещё шесть известных музыкантов.",
+     "en": "Six more well-known musicians took part in the recording."
+    }
+   ],
+   "words": [
+    {
+     "w": "дети",
+     "en": "children"
+    },
+    {
+     "w": "жизнь",
+     "en": "life"
+    },
+    {
+     "w": "лучше",
+     "en": "better"
+    },
+    {
+     "w": "любовь",
+     "en": "love"
+    },
+    {
+     "w": "небо",
+     "en": "sky"
+    },
+    {
+     "w": "поздно",
+     "en": "late"
+    },
+    {
+     "w": "темноте",
+     "en": "darkness (в темноте)"
+    },
+    {
+     "w": "тысяча",
+     "en": "thousand"
+    },
+    {
+     "w": "учитель",
+     "en": "teacher"
+    }
+   ],
+   "grammar": [
+    {
+     "tag": "verb:future",
+     "title": "буду + imperfective",
+     "text": "In the chorus listen for буду петь, the future of an imperfective verb. One finished action has a one-word future: спою, напишу."
+    },
+    {
+     "tag": "case:prep",
+     "title": "о + prepositional",
+     "text": "петь о чём? О семье, о детях, о любви. Время is irregular: о времени."
+    }
+   ],
+   "ask": {
+    "ru": "Какой будет ваша жизнь через двадцать лет?",
+    "en": "What will your life be like in twenty years?"
+   }
+  }
+ ]
+}

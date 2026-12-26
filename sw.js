@@ -1,9 +1,10 @@
 /* Russian Coach service worker: network first (always fresh when online), cache fallback (works offline). */
-const CACHE = 'rc-v1';
+const CACHE = 'rc-v2';
 const SHELL = [
-  './', './index.html', './styles.css', './app.js', './manifest.webmanifest',
+  './', './index.html', './styles.css', './app.js', './dict.js', './play.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   './data/index.json', './data/profile.json', './data/deck.json',
+  './data/songs.json', './data/missions.json', './data/story.json', // dict.json is big: app.js preloads it in the background
 ];
 
 self.addEventListener('install', e => {

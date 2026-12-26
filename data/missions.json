@@ -1,0 +1,298 @@
+{
+ "missions": [
+  {
+   "id": "ms-01",
+   "level": "A2",
+   "title": "The broken phone",
+   "title_ru": "Сломанный телефон",
+   "scene": "You bought a phone yesterday. This morning it is dead. You are back in the shop, and you don't have the receipt.",
+   "role": "a sales assistant in a phone shop who does not like giving money back",
+   "goals": [
+    "Explain what is wrong with the phone",
+    "Explain that you have no receipt, and prove you bought it here",
+    "Leave with your money or a new phone"
+   ],
+   "twists": [
+    "The assistant is new and afraid of the boss.",
+    "The shop closes in five minutes and the assistant wants to go home.",
+    "The assistant is sure the phone fell into water."
+   ],
+   "phrases": [
+    {
+     "ru": "Телефон не работает.",
+     "en": "The phone doesn't work."
+    },
+    {
+     "ru": "Я купил его вчера.",
+     "en": "I bought it yesterday."
+    },
+    {
+     "ru": "У меня нет чека.",
+     "en": "I don't have a receipt."
+    },
+    {
+     "ru": "Я платил картой.",
+     "en": "I paid by card."
+    },
+    {
+     "ru": "Верните мне, пожалуйста, деньги.",
+     "en": "Please give me my money back."
+    },
+    {
+     "ru": "Можно поговорить с директором?",
+     "en": "May I speak to the manager?"
+    }
+   ],
+   "focus": [
+    "verb:past",
+    "case:gen",
+    "case:acc"
+   ]
+  },
+  {
+   "id": "ms-02",
+   "level": "A2",
+   "title": "Who ate the cake?",
+   "title_ru": "Кто съел торт?",
+   "scene": "It is Olya's birthday, and the cake is gone. Three guests were in the flat: Anya, Boris and Vika. One of them is lying.",
+   "role": "all three guests, Anya, Boris and Vika (say the name before each answer)",
+   "goals": [
+    "Ask each guest where they were and what they did",
+    "Find the answer that doesn't fit",
+    "Name the thief and say why"
+   ],
+   "twists": [
+    "The thief contradicts themselves once about the time.",
+    "The thief says by accident how the cake tasted.",
+    "Another guest is covering for the thief."
+   ],
+   "phrases": [
+    {
+     "ru": "Где ты был в шесть часов?",
+     "en": "Where were you at six? (to Boris)"
+    },
+    {
+     "ru": "Где ты была в шесть часов?",
+     "en": "Where were you at six? (to Anya or Vika)"
+    },
+    {
+     "ru": "Что ты делал? Что ты делала?",
+     "en": "What were you doing? (to him, to her)"
+    },
+    {
+     "ru": "Кто был с тобой?",
+     "en": "Who was with you?"
+    },
+    {
+     "ru": "Это неправда!",
+     "en": "That's not true!"
+    },
+    {
+     "ru": "Торт съела Вика, потому что…",
+     "en": "Vika ate the cake because…"
+    }
+   ],
+   "focus": [
+    "verb:past",
+    "pron",
+    "case:prep"
+   ]
+  },
+  {
+   "id": "ms-03",
+   "level": "A2",
+   "title": "The last train",
+   "title_ru": "Последний поезд",
+   "scene": "It is ten to midnight. The last train to Petersburg is full, but you have to be there tomorrow morning.",
+   "role": "a strict but kind carriage attendant (проводница) on the platform",
+   "goals": [
+    "Say where you are going and why it can't wait",
+    "Suggest a solution",
+    "Get on the train before it leaves"
+   ],
+   "twists": [
+    "She needs somebody who speaks German: a tourist in carriage five doesn't understand her.",
+    "One passenger hasn't come, but she only says so if you ask about free seats.",
+    "She doesn't believe your reason and asks two extra questions."
+   ],
+   "phrases": [
+    {
+     "ru": "Мне надо быть в Петербурге завтра утром.",
+     "en": "I have to be in Petersburg tomorrow morning."
+    },
+    {
+     "ru": "Я еду к другу.",
+     "en": "I'm going to see a friend."
+    },
+    {
+     "ru": "Билета нет, но, может быть, есть место?",
+     "en": "I have no ticket, but maybe there is a seat?"
+    },
+    {
+     "ru": "Я могу постоять.",
+     "en": "I can stand."
+    },
+    {
+     "ru": "Я вам помогу.",
+     "en": "I'll help you."
+    },
+    {
+     "ru": "Когда отправляется поезд?",
+     "en": "When does the train leave?"
+    }
+   ],
+   "focus": [
+    "verb:motion",
+    "case:dat",
+    "verb:future"
+   ]
+  },
+  {
+   "id": "ms-04",
+   "level": "A2",
+   "title": "The secret party",
+   "title_ru": "Тайная вечеринка",
+   "scene": "You and Kostya are planning a surprise party for Olya. You are on the phone with him, and Olya is somewhere in his flat.",
+   "role": "Kostya, and later Olya, who suddenly takes the phone",
+   "goals": [
+    "Agree on the day, the time and the place",
+    "Share out the jobs: who buys, brings and calls",
+    "Keep the secret when Olya takes the phone"
+   ],
+   "twists": [
+    "Olya heard the word «торт» and asks why you need one.",
+    "Olya wants to come along, whatever you are planning.",
+    "Kostya mixes up the day, so you have to repeat the plan while Olya is listening."
+   ],
+   "phrases": [
+    {
+     "ru": "Давай встретимся в субботу в семь.",
+     "en": "Let's meet on Saturday at seven."
+    },
+    {
+     "ru": "Я куплю торт, а ты принесёшь колонку.",
+     "en": "I'll buy the cake and you'll bring the speaker."
+    },
+    {
+     "ru": "Кто позвонит Ане?",
+     "en": "Who will call Anya?"
+    },
+    {
+     "ru": "Мы будем ждать её дома.",
+     "en": "We'll be waiting for her at home."
+    },
+    {
+     "ru": "Ничего особенного, мы говорим о работе.",
+     "en": "Nothing special, we're talking about work."
+    },
+    {
+     "ru": "Только никому не говори!",
+     "en": "Just don't tell anyone!"
+    }
+   ],
+   "focus": [
+    "verb:future",
+    "verb:aspect",
+    "case:acc"
+   ]
+  },
+  {
+   "id": "ms-05",
+   "level": "A2",
+   "title": "Taxi without a map",
+   "title_ru": "Такси без карты",
+   "scene": "Your taxi driver is new in town and his phone is dead. You know the way to the concert, and it starts in fifteen minutes.",
+   "role": "a cheerful taxi driver who doesn't know the city at all",
+   "goals": [
+    "Say where you are going and when you have to be there",
+    "Give at least four directions",
+    "Get there on time and pay"
+   ],
+   "twists": [
+    "The driver mixes up left and right.",
+    "The street is closed, so you need another way.",
+    "The driver loves talking about music and forgets to turn."
+   ],
+   "phrases": [
+    {
+     "ru": "Мы едем на концерт.",
+     "en": "We're going to a concert."
+    },
+    {
+     "ru": "Он начинается через пятнадцать минут.",
+     "en": "It starts in fifteen minutes."
+    },
+    {
+     "ru": "Поверните, пожалуйста, направо.",
+     "en": "Please turn right."
+    },
+    {
+     "ru": "Сейчас налево, а потом прямо.",
+     "en": "Left now, and then straight on."
+    },
+    {
+     "ru": "Остановитесь здесь, пожалуйста.",
+     "en": "Stop here, please."
+    },
+    {
+     "ru": "Сколько с меня?",
+     "en": "How much do I owe you?"
+    }
+   ],
+   "focus": [
+    "verb:motion",
+    "verb:imperative",
+    "case:acc"
+   ]
+  },
+  {
+   "id": "ms-06",
+   "level": "B1",
+   "title": "The dream flat",
+   "title_ru": "Квартира мечты",
+   "scene": "You are looking at a flat in Petersburg. It is beautiful and strangely cheap. The landlord is hiding something.",
+   "role": "a charming landlord who avoids one question",
+   "goals": [
+    "Find out the price and what it includes",
+    "Find out what the landlord is hiding",
+    "Get the rent down"
+   ],
+   "twists": [
+    "The neighbour plays the drums every night.",
+    "There is no hot water on weekdays.",
+    "The landlord's parrot lives in the flat and has to stay."
+   ],
+   "phrases": [
+    {
+     "ru": "Сколько стоит квартира в месяц?",
+     "en": "How much is the flat per month?"
+    },
+    {
+     "ru": "Что входит в эту цену?",
+     "en": "What does the price include?"
+    },
+    {
+     "ru": "Почему так дёшево?",
+     "en": "Why is it so cheap?"
+    },
+    {
+     "ru": "А соседи тихие?",
+     "en": "Are the neighbours quiet?"
+    },
+    {
+     "ru": "Горячая вода есть всегда?",
+     "en": "Is there always hot water?"
+    },
+    {
+     "ru": "Можно немного дешевле?",
+     "en": "Could it be a bit cheaper?"
+    }
+   ],
+   "focus": [
+    "case:gen",
+    "num",
+    "case:acc"
+   ]
+  }
+ ]
+}

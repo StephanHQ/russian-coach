@@ -86,17 +86,25 @@ function markActive() {
     LS.set('days', days.slice(-500));
   }
 }
-function streak() {
+/** Days in a row. One missed day a week is forgiven, so a busy day doesn't reset it. */
+function streakInfo() {
   const days = new Set(LS.get('days', []));
   let d = today();
   if (!days.has(d)) d = addDays(d, -1);
   let n = 0;
-  while (days.has(d)) {
-    n++;
+  let pass = null; // the latest free day used
+  let last = null;
+  for (;;) {
+    if (days.has(d)) n++;
+    else if (days.has(addDays(d, -1)) && (!last || addDays(d, 7) <= last)) {
+      last = d;
+      pass = pass || d;
+    } else break;
     d = addDays(d, -1);
   }
-  return n;
+  return { n, pass: pass && pass > addDays(today(), -7) ? pass : null };
 }
+const streak = () => streakInfo().n;
 
 /* ---------- icons ---------- */
 const ICON = {
@@ -121,6 +129,7 @@ function openSheet(html) {
   const sh = document.getElementById('sheet');
   sh.innerHTML = html;
   sh.hidden = false;
+  sh.scrollTop = 0;
   document.getElementById('sheet-backdrop').hidden = false;
 }
 function closeSheet() {
@@ -224,6 +233,10 @@ function prefetchAll() {
     ...ix.readings.map(r => `data/reading/${r.id}.json`),
     'data/writing.json',
     'data/speaking.json',
+    'data/songs.json',
+    'data/missions.json',
+    'data/story.json',
+    'data/dict.json',
   ];
   paths.forEach((p, i) => setTimeout(() => fetch(p, { cache: 'no-cache' }).catch(() => {}), i * 120));
 }
@@ -256,13 +269,13 @@ const cefrPos = l => {
 };
 
 const ROUTES = {
-  home: viewHome, cards: viewCards, grammar: viewGrammar, sheet: viewSheet, test: viewTest,
+  cards: viewCards, grammar: viewGrammar, sheet: viewSheet, test: viewTest,
   read: viewReadList, reading: viewReading, practice: viewPractice, write: viewWrite, speak: viewSpeak,
   shadow: viewShadow, report: viewReport, settings: viewSettings,
-};
+}; // home, songs, story and missions are added in play.js
 const TAB_OF = {
   home: 'home', cards: 'cards', grammar: 'grammar', sheet: 'grammar', test: 'grammar', read: 'read', reading: 'read',
-  practice: 'practice', write: 'practice', speak: 'practice', shadow: 'practice', report: 'home', settings: 'practice',
+  practice: 'practice', write: 'practice', speak: 'practice', shadow: 'practice', report: 'home', settings: 'home',
 };
 
 async function render() {
@@ -363,13 +376,12 @@ function renderMd(src) {
 }
 
 /* ======================================================================
-   Home
+   Level & weak points (shown on the progress page)
    ====================================================================== */
 const TREND = { up: ' ↑', down: ' ↓', stable: '' };
 
-function viewHome() {
+function levelCard() {
   const p = S.profile;
-  const q = buildQueue();
   const assessed = p.assessed && p.overall && p.overall.cefr;
   const placement = LS.get('tests', []).filter(r => r.id === 'placement').pop();
   const placementSent = placement && (placement.sent || LS.get('lastReport', 0) > placement.ts);
@@ -381,7 +393,7 @@ function viewHome() {
       return `<div class="lvl-row"><span class="lvl-name">${cap(k)}</span><span class="lvl-bar ${l.confidence === 'low' ? 'low' : ''}"><i style="width:${w}%"></i></span><span class="lvl-val">${l.cefr ? esc(l.cefr) + (TREND[l.trend] || '') : '—'}</span></div>`;
     })
     .join('');
-  const levelCard = assessed
+  return assessed
     ? `<div class="eyebrow">Your level</div>
        <div class="row between"><div class="big">${esc(p.overall.cefr)}</div>
        <div class="right small muted" style="text-align:right">${esc(p.overall.torfl || '')}<br>confidence: ${esc(p.overall.confidence || '—')}</div></div>
@@ -395,25 +407,6 @@ function viewHome() {
            ? `<a class="btn primary block" href="#report">Send placement results to Claude</a>`
            : `<a class="btn primary block" href="#test/placement">Take the placement test</a>`}`;
 
-  const dueN = q.due.length;
-  const newN = q.fresh.length;
-  main.innerHTML = `
-    <section class="card">${levelCard}</section>
-    <section class="card">
-      <div class="row between">
-        <div><div class="eyebrow">Today</div><div class="stat">${dueN} due · ${newN} new</div></div>
-        <div class="streak" title="Days in a row">🔥 ${streak()}</div>
-      </div>
-      <a class="btn ${dueN + newN ? 'primary' : ''} block" href="#cards">${dueN + newN ? 'Start cards' : 'All cards done for today'}</a>
-    </section>
-    ${focusCard(p)}
-    ${p.plan && p.plan.next_session ? `<section class="card"><div class="eyebrow">Next step</div><p style="margin:4px 0 0">${esc(p.plan.next_session)}</p></section>` : ''}
-    <section class="card">
-      <div class="eyebrow">Report for Claude</div>
-      <p class="small muted" style="margin:4px 0 10px">${esc(reportBlurb())}</p>
-      <div class="row gap"><button class="btn primary" data-act="copy-report">Copy report</button><a class="btn" href="#report">View &amp; stats</a></div>
-    </section>
-    <p class="foot muted tiny">Content ${esc(S.index.version)} · updated ${esc(S.index.built.slice(0, 10))}</p>`;
 }
 
 function focusCard(p) {
@@ -581,7 +574,7 @@ function cardFeedback(c) {
   if (c.mode === 'recognize') {
     return `<div class="fb mid"><div class="big-en" style="margin:0">${esc(c.en)}</div>${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}</div>`;
   }
-  const model = `<div class="model">${ruText(c.ru)} ${sayBtn(c.ru)}</div>`;
+  const model = `<div class="model" data-src="card"><span data-line>${tapWords(c.ru)}</span> ${sayBtn(c.ru)}</div>`;
   const note = c.note ? `<div class="note">${esc(c.note)}</div>` : '';
   if (c.mode === 'cloze') {
     const ans = splitCloze(c.cloze)[1];
@@ -1022,7 +1015,7 @@ function viewReadList() {
   const byLevel = {};
   S.index.readings.forEach(r => (byLevel[r.level] = byLevel[r.level] || []).push(r));
   main.innerHTML = `<h1 class="page">Read &amp; listen</h1>
-    <p class="small muted" style="margin:-6px 4px 12px">Tap any word for its meaning and mark the ones you didn't know. <b>Listen first</b> hides the text: a listening test.</p>
+    <p class="small muted" style="margin:-6px 4px 12px">Tap any word for its meaning and grammar, and save the ones you didn't know. <b>Listen first</b> hides the text: a listening test.</p>
     ${Object.keys(byLevel)
       .sort()
       .map(
@@ -1038,19 +1031,18 @@ function viewReadList() {
 }
 
 let RS = null;
-const WORD_RE = /([A-Za-zА-Яа-яЁё́]+(?:-[A-Za-zА-Яа-яЁё́]+)*)/;
-function wrapWords(text, unknown) {
-  return text
-    .split(WORD_RE)
-    .map((part, i) => (i % 2 ? `<span class="w${unknown.has(norm(part)) ? ' unk' : ''}" data-w="${esc(part)}">${ruText(part)}</span>` : esc(part)))
-    .join('');
+/** The hand-written glossary of the text that is open, used before the dictionary. */
+function readingGloss(raw, host) {
+  if (!RS || !host || host.dataset.src !== RS.r.id) return null;
+  const k = norm(raw);
+  return RS.gl[k] || Object.values(RS.gl).find(v => norm(v.key).split(' ').includes(k)) || null;
 }
 
 async function viewReading(id) {
   const r = await fetchJSON(`data/reading/${id}.json`);
   const gl = {};
   Object.entries(r.glossary || {}).forEach(([k, v]) => (gl[norm(k)] = { ...v, key: k }));
-  RS = { r, gl, mode: RS && RS.r.id === id ? RS.mode : 'read', checked: false, textShown: true, marked: new Set(), slow: false };
+  RS = { r, gl, mode: RS && RS.r.id === id ? RS.mode : 'read', checked: false, textShown: true, slow: false };
   RS.textShown = RS.mode === 'read';
   renderReading();
 }
@@ -1058,7 +1050,7 @@ async function viewReading(id) {
 function renderReading() {
   const { r } = RS;
   const unknown = new Set(Object.keys(LS.get('unknown', {})));
-  const text = r.paragraphs.map((p, i) => `<p data-p="${i}">${wrapWords(p, unknown)}</p>`).join('');
+  const text = r.paragraphs.map((p, i) => `<p data-p="${i}">${tapWords(p, { unknown })}</p>`).join('');
   const qs = r.questions
     .map((q, i) => {
       if (q.type === 'mcq')
@@ -1084,13 +1076,13 @@ function renderReading() {
         <button class="btn sm ${RS.slow ? 'primary' : ''}" data-act="r-slow">Slow</button>
       </div>
       <p id="rhint" class="small muted" style="margin-top:14px" ${RS.textShown ? 'hidden' : ''}>Listen as many times as you like, then answer the questions. The text appears after you check your answers.</p>
-      <div id="rtext" class="text" style="margin-top:14px" ${RS.textShown ? '' : 'hidden'}>${text}</div>
+      <div id="rtext" style="margin-top:14px" data-src="${esc(r.id)}" ${RS.textShown ? '' : 'hidden'}><div id="rhl" class="hlbar"></div><div class="text">${text}</div></div>
     </section>
     <section class="card"><div class="eyebrow">Questions</div>${qs}
       <button class="btn primary block" data-act="r-check" ${RS.checked ? 'disabled' : ''}>Check answers</button>
       ${listen && !RS.textShown ? `<button id="rshow" class="btn ghost block" data-act="r-show">Show the text now</button>` : ''}
     </section>`;
-  main.querySelectorAll('.text .w').forEach(el => el.addEventListener('click', () => wordPopup(el)));
+  Dict.load().then(() => highlightBar(document.querySelector('#rtext .text'), document.getElementById('rhl'))).catch(() => {});
 }
 function revealText() {
   RS.textShown = true;
@@ -1100,44 +1092,6 @@ function revealText() {
   document.getElementById('rshow')?.remove();
 }
 
-function wordPopup(el) {
-  const raw = el.dataset.w;
-  const key = norm(raw);
-  let entry = RS.gl[key];
-  if (!entry) entry = Object.values(RS.gl).find(v => norm(v.key).split(' ').includes(key));
-  const unknown = LS.get('unknown', {});
-  const isUnk = !!unknown[key];
-  document.querySelectorAll('.w.sel').forEach(x => x.classList.remove('sel'));
-  el.classList.add('sel');
-  const lookup = `https://en.wiktionary.org/wiki/${encodeURIComponent(stripStress(raw).toLowerCase())}#Russian`;
-  openSheet(`
-    <div class="row between"><div class="sheet-word">${ruText(raw)}</div>${sayBtn(raw)}</div>
-    ${entry
-      ? `<div class="big-en" style="margin:6px 0 2px">${esc(entry.en)}</div>${entry.note ? `<div class="note">${esc(entry.note)}</div>` : ''}${norm(entry.key) !== key ? `<div class="small muted">in: <span class="ru">${esc(entry.key)}</span></div>` : ''}`
-      : `<p class="muted small">Not in this text's glossary.</p>`}
-    <div class="row gap" style="margin-top:14px">
-      <button class="btn ${isUnk ? '' : 'primary'}" data-act="w-unk" data-w="${esc(raw)}">${isUnk ? 'Unmark' : "I didn't know this"}</button>
-      <a class="btn" href="${lookup}" target="_blank" rel="noopener">Wiktionary</a>
-      <button class="btn ghost" data-act="close-sheet">Close</button>
-    </div>`);
-}
-ACT['w-unk'] = el => {
-  const raw = el.dataset.w;
-  const key = norm(raw);
-  const unknown = LS.get('unknown', {});
-  if (unknown[key]) {
-    delete unknown[key];
-    RS.marked.delete(key);
-  } else {
-    const para = RS.r.paragraphs.find(p => norm(p).split(' ').includes(key)) || '';
-    const sent = splitSentences(para).find(s => norm(s).split(' ').includes(key)) || '';
-    unknown[key] = { w: raw, ctx: sent.slice(0, 160), src: RS.r.id, ts: Date.now() };
-    RS.marked.add(key);
-  }
-  LS.set('unknown', unknown);
-  document.querySelectorAll('.text .w').forEach(w => w.classList.toggle('unk', !!unknown[norm(w.dataset.w)]));
-  closeSheet();
-};
 ACT['r-mode'] = el => {
   RS.mode = el.dataset.m;
   RS.textShown = RS.mode === 'read';
@@ -1231,12 +1185,14 @@ async function viewPractice() {
         it => `<li><a class="list-item" href="#${route}/${esc(it.id)}"><div><div class="title">${esc(it.title)}</div><div class="sub ru">${ruText(it.prompt_ru)}</div></div><div class="right"><span class="lvl">${esc(it.level)}</span>${extra(it)}</div></a></li>`
       )
       .join('')}</ul>`;
-  main.innerHTML = `<h1 class="page">Practice</h1>
+  main.innerHTML = `<h1 class="page">Play &amp; practise</h1>
+    ${tiles()}
+    <h2 class="section">Pronunciation</h2>
     <a class="list-item" href="#shadow" style="border-color:var(--accent)"><div><div class="title">Shadowing</div><div class="sub">Listen, repeat, record yourself, compare. Trains pronunciation and speaking flow.</div></div><div class="right">${ICON.mic.replace('<svg', '<svg width="22" height="22"')}</div></a>
     <h2 class="section">Writing</h2>
     <p class="small muted" style="margin:-4px 4px 10px">Write here, then copy it to Claude for correction and a level check.</p>
     ${list(wr.prompts, 'write', it => (drafts[it.id] && drafts[it.id].text ? `<span class="badge ${drafts[it.id].sent ? 'ok' : 'warn'}">${drafts[it.id].sent ? 'sent' : 'draft'}</span>` : ''))}
-    <h2 class="section">Speaking with Claude</h2>
+    <h2 class="section">Free talk with Claude</h2>
     <p class="small muted" style="margin:-4px 4px 10px">Pick a topic, copy the prompt, and start a voice conversation with Claude.</p>
     ${list(sp.topics, 'speak', () => '')}
     <h2 class="section">More</h2>
@@ -1251,7 +1207,7 @@ async function viewWrite(id) {
   const drafts = LS.get('writing', {});
   const d = drafts[id] || { text: '' };
   main.innerHTML = `
-    <p class="small" style="margin:4px 2px 10px"><a href="#practice">← Practice</a></p>
+    <p class="small" style="margin:4px 2px 10px"><a href="#practice">← Play</a></p>
     <section class="card">
       <div class="row between"><span class="lvl">${esc(p.level)}</span><span class="small muted">at least ${p.min_words || 50} words</span></div>
       <h2 style="margin-top:10px">${esc(p.title)}</h2>
@@ -1317,7 +1273,7 @@ async function viewSpeak(id) {
   const t = sp.topics.find(x => x.id === id);
   if (!t) throw new Error(`Unknown topic "${id}"`);
   main.innerHTML = `
-    <p class="small" style="margin:4px 2px 10px"><a href="#practice">← Practice</a></p>
+    <p class="small" style="margin:4px 2px 10px"><a href="#practice">← Play</a></p>
     <section class="card">
       <span class="lvl">${esc(t.level)}</span>
       <h2 style="margin-top:10px">${esc(t.title)}</h2>
@@ -1368,7 +1324,7 @@ function renderShadow() {
       <div class="small muted">Speech recognition is a rough check, not a pronunciation grade.</div></div>`;
   }
   main.innerHTML = `
-    <p class="small" style="margin:4px 2px 10px"><a href="#practice">← Practice</a></p>
+    <p class="small" style="margin:4px 2px 10px"><a href="#practice">← Play</a></p>
     <section class="card">
       <div class="row between small muted"><span>Shadowing · ${SH.count} done</span><span class="lvl">${esc(c.level)}</span></div>
       <div class="big-ru" style="margin-top:12px">${ruText(c.ru)}</div>
@@ -1476,8 +1432,9 @@ function reportBlurb() {
   const log = LS.get('log', []).filter(x => x.t > s);
   const tests = LS.get('tests', []).filter(x => x.ts > s);
   const reads = LS.get('reading', []).filter(x => x.ts > s);
-  if (!log.length && !tests.length && !reads.length) return s ? `Nothing new since your last report (${fmtDay(localDate(new Date(s)))}).` : 'Nothing to report yet. Do some cards or a test first.';
-  return `${s ? `Since ${fmtDay(localDate(new Date(s)))}` : 'So far'}: ${plural(log.length, 'review', 'reviews')}, ${plural(tests.length, 'test', 'tests')}, ${plural(reads.length, 'reading', 'readings')}. Paste it into Claude so it can grade and update your level.`;
+  const play = playSince(s).n;
+  if (!log.length && !tests.length && !reads.length && !play) return s ? `Nothing new since your last report (${fmtDay(localDate(new Date(s)))}).` : 'Nothing to report yet. Do some cards, a song or an episode first.';
+  return `${s ? `Since ${fmtDay(localDate(new Date(s)))}` : 'So far'}: ${plural(log.length, 'review', 'reviews')}, ${plural(tests.length, 'test', 'tests')}, ${plural(reads.length, 'reading', 'readings')}${play ? `, ${plural(play, 'song, story or mission', 'songs, stories and missions')}` : ''}. Paste it into Claude so it can grade and update your level.`;
 }
 
 function tagAccuracy(fromTs) {
@@ -1558,13 +1515,14 @@ function buildReport(all) {
   lines.push('SPEAKING');
   const shTotal = shadow.reduce((a, [, n]) => a + n, 0);
   lines.push(shTotal ? `Shadowing: ${shTotal} sentences on ${shadow.length} days` : 'Shadowing: none');
+  lines.push(...playReport(s));
   if (unknown.length) {
     lines.push('');
-    lines.push(`UNKNOWN WORDS FROM READING (${unknown.length})`);
-    lines.push(unknown.map(([, u]) => `${u.w}${u.ctx ? ` — «${u.ctx}»` : ''}`).join('\n'));
+    lines.push(`SAVED WORDS (${unknown.length})`);
+    lines.push(unknown.map(([, u]) => `${u.w}${u.lemma ? ` (${u.lemma}: ${u.en})` : ''}${u.ctx ? ` — «${u.ctx}»` : ''}${/^song:/.test(u.src || '') ? ` — from the song ${u.src.slice(5)}` : ''}`).join('\n'));
   }
   lines.push('');
-  lines.push('Please grade the free answers, update my levels and weak points (only where the evidence rule is met), add cards for my errors and unknown words, and tell me what to focus on next.');
+  lines.push('Please grade the free answers, update my levels and weak points (only where the evidence rule is met), add cards for my errors and saved words, and tell me what to focus on next.');
   return lines.join('\n');
 }
 
@@ -1572,8 +1530,13 @@ function viewReport() {
   const acc = tagAccuracy(Date.now() - 30 * 86400000).filter(([, v]) => v.n >= 3);
   const srs = LS.get('srs', {});
   const log30 = LS.get('log', []).filter(x => x.t > Date.now() - 30 * 86400000);
+  const plan = S.profile.plan && S.profile.plan.next_session;
+  loadStory().then(() => { const r = document.getElementById('rep'); if (r) r.textContent = buildReport(r.dataset.all === '1'); }).catch(() => {});
   main.innerHTML = `
     <h1 class="page">Progress &amp; report</h1>
+    <section class="card">${levelCard()}</section>
+    ${focusCard(S.profile)}
+    ${plan ? `<details class="card more"><summary>Claude's plan for the next session</summary><p class="small" style="margin:8px 0 0">${esc(plan)}</p></details>` : ''}
     <section class="card">
       <div class="eyebrow">Last 30 days</div>
       <table class="tbl">
@@ -1600,6 +1563,7 @@ ACT['rep-scope'] = el => {
   document.getElementById('rep').dataset.all = all ? '1' : '0';
 };
 ACT['copy-report'] = async () => {
+  await loadStory().catch(() => {});
   const pre = document.getElementById('rep');
   const all = pre && pre.dataset.all === '1';
   const ok = await copyText(buildReport(all));
@@ -1638,6 +1602,7 @@ function viewSettings() {
     <section class="card">
       <div class="eyebrow">About</div>
       <p class="small">Content ${esc(S.index.version)} (${esc(S.index.built)}): ${S.index.deck} cards, ${S.index.sheets.length} grammar sheets, ${S.index.tests.length} tests, ${S.index.readings.length} readings. Claude updates the content and your profile after your sessions; the app loads the new version automatically when you're online.</p>
+      <p class="small muted">Dictionary: <a href="https://en.openrussian.org" target="_blank" rel="noopener">OpenRussian.org</a>, checked with OpenCorpora, both CC BY-SA. Videos play from YouTube.</p>
       <button class="btn block" data-act="reload">Check for updates</button>
     </section>`;
   const on = (id, ev, fn) => document.getElementById(id).addEventListener(ev, fn);
@@ -1713,4 +1678,16 @@ async function boot() {
   setTimeout(prefetchAll, 2000);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-boot();
+
+// boot() is called at the end of play.js. If an old cached index.html loads only this file, fetch the other two here.
+addEventListener('load', () => {
+  if (S.index || typeof Dict !== 'undefined') return;
+  const add = src =>
+    new Promise(done => {
+      const el = document.createElement('script');
+      el.src = src;
+      el.onload = el.onerror = done;
+      document.body.append(el);
+    });
+  add('dict.js').then(() => add('play.js'));
+});

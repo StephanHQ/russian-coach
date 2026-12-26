@@ -25,6 +25,7 @@ LEVELS = {"A1", "A2", "B1", "B2", "C1"}
 MODES = {"cloze", "produce", "recognize"}
 SOURCES = {"starter", "error", "lesson", "reading"}
 CARD_ID = re.compile(r"^(s\d{3,}|c\d{3,}|e\d{8}-\d+)$")
+YOUTUBE_ID = re.compile(r"^[\w-]{11}$")
 LEVEL_RANGE = re.compile(r"^(A1|A2|B1|B2|C1)([–-](A1|A2|B1|B2|C1))?$")
 
 errors, warnings = [], []
@@ -112,8 +113,144 @@ def parse_front_matter(text):
     return meta, text[m.end():]
 
 
+def check_dict():
+    p = DATA / "dict.json"
+    if not p.exists():
+        err("data/dict.json", "missing: build it with tools/dict/build_dict.py")
+        return
+    d = load_json(p) or {}
+    if not d.get("par") or not is_str(d.get("lem")) or "CC BY-SA" not in d.get("credits", ""):
+        err("data/dict.json", "needs par, lem and credits: rebuild it with tools/dict/build_dict.py")
+
+
+def check_songs(index, hasher):
+    p = DATA / "songs.json"
+    if not p.exists():
+        return
+    hasher.update(p.read_bytes())
+    ids = set()
+    for s in (load_json(p) or {}).get("songs", []):
+        where = f"data/songs.json {s.get('id', '?')}"
+        for k in ("id", "artist", "title", "title_en"):
+            if not is_str(s.get(k)):
+                err(where, f"missing {k}")
+        if s.get("id") in ids:
+            err(where, "duplicate id")
+        ids.add(s.get("id"))
+        if s.get("level") not in LEVELS:
+            err(where, f"invalid level '{s.get('level')}'")
+        if not isinstance(s.get("year"), int):
+            err(where, "year must be a number")
+        if not YOUTUBE_ID.match(str(s.get("youtube", ""))):
+            err(where, "youtube must be an 11-character video id")
+        for bad in ("lyrics", "text", "translation", "lines", "chorus"):
+            if bad in s:
+                err(where, f"'{bad}' is not allowed: song lyrics and their translations never go into this repo")
+        about = s.get("about", [])
+        if not about or not all(is_str(x.get("ru")) and is_str(x.get("en")) for x in about):
+            err(where, "about needs lines with 'ru' and 'en' (your own summary, not lyrics)")
+        words = s.get("words", [])
+        if not 6 <= len(words) <= 12:
+            err(where, "words needs 6 to 12 entries")
+        for w in words:
+            if not is_str(w.get("w")) or not is_str(w.get("en")) or re.search(r"\s", w["w"]):
+                err(where, f"words must be single words with a meaning ('{w.get('w')}')")
+        if [w.get("w") for w in words] != sorted((w.get("w") for w in words), key=norm):
+            err(where, "words must be in alphabetical order (never in the order of the song)")
+        for g in s.get("grammar", []):
+            if g.get("tag") not in TAGS or not is_str(g.get("title")) or not is_str(g.get("text")):
+                err(where, "grammar needs tag, title and text")
+        if not is_str((s.get("ask") or {}).get("ru")) or not is_str((s.get("ask") or {}).get("en")):
+            err(where, "ask needs 'ru' and 'en'")
+        index["songs"].append({k: s.get(k) for k in ("id", "title", "title_en", "artist", "year", "level")})
+
+
+def check_missions(index, hasher):
+    p = DATA / "missions.json"
+    if not p.exists():
+        return
+    hasher.update(p.read_bytes())
+    ids = set()
+    for m in (load_json(p) or {}).get("missions", []):
+        where = f"data/missions.json {m.get('id', '?')}"
+        for k in ("id", "title", "title_ru", "scene", "role"):
+            if not is_str(m.get(k)):
+                err(where, f"missing {k}")
+        if m.get("id") in ids:
+            err(where, "duplicate id")
+        ids.add(m.get("id"))
+        if m.get("level") not in LEVELS:
+            err(where, f"invalid level '{m.get('level')}'")
+        for k in ("goals", "twists"):
+            v = m.get(k)
+            if not isinstance(v, list) or len(v) != 3 or not all(is_str(x) for x in v):
+                err(where, f"{k} needs exactly 3 strings")
+        if not m.get("phrases") or not all(is_str(x.get("ru")) and is_str(x.get("en")) for x in m["phrases"]):
+            err(where, "phrases need 'ru' and 'en'")
+        for t in m.get("focus", []):
+            if t not in TAGS:
+                err(where, f"unknown focus tag '{t}'")
+        index["missions"].append({k: m.get(k) for k in ("id", "title", "title_ru", "level")})
+
+
+def check_story(index, hasher):
+    p = DATA / "story.json"
+    if not p.exists():
+        return
+    hasher.update(p.read_bytes())
+    d = load_json(p) or {}
+    for k in ("series", "series_en"):
+        if not is_str(d.get(k)):
+            err("data/story.json", f"missing {k}")
+    ids = set()
+    for n, e in enumerate(d.get("episodes", []), 1):
+        where = f"data/story.json {e.get('id', '?')}"
+        for k in ("id", "title", "title_en", "intro", "start"):
+            if not is_str(e.get(k)):
+                err(where, f"missing {k}")
+        if e.get("id") in ids:
+            err(where, "duplicate id")
+        ids.add(e.get("id"))
+        if e.get("n") != n:
+            err(where, f"n should be {n}")
+        if e.get("level") not in LEVELS:
+            err(where, f"invalid level '{e.get('level')}'")
+        if not is_str((e.get("end") or {}).get("ru")):
+            err(where, "end needs 'ru' and 'en'")
+        scenes = e.get("scenes", {})
+        reached, todo = set(), [e.get("start")]
+        while todo:
+            sid = todo.pop()
+            if sid in reached or sid == "end":
+                continue
+            sc = scenes.get(sid)
+            if sc is None:
+                err(where, f"scene '{sid}' does not exist")
+                continue
+            reached.add(sid)
+            if not isinstance(sc.get("text"), list) or not all(is_str(x) for x in sc["text"]):
+                err(f"{where} {sid}", "text must be a list of paragraphs")
+            if sum(k in sc for k in ("say", "choice", "go")) != 1:
+                err(f"{where} {sid}", "needs exactly one of say, choice or go")
+            if "go" in sc:
+                todo.append(sc["go"])
+            for o in [sc["say"]] if "say" in sc else sc.get("choice", []):
+                for k in ("en", "hint", "note", "next"):
+                    if not is_str(o.get(k)):
+                        err(f"{where} {sid}", f"missing {k}")
+                a = o.get("answer")
+                if not isinstance(a, list) or not a or not all(is_str(x) for x in a):
+                    err(f"{where} {sid}", "answer must be a non-empty list of strings")
+                if o.get("tag") not in TAGS:
+                    err(f"{where} {sid}", f"unknown tag '{o.get('tag')}'")
+                todo.append(o.get("next"))
+        for sid in set(scenes) - reached:
+            warn(where, f"scene '{sid}' can't be reached")
+        index["episodes"].append({k: e.get(k) for k in ("id", "n", "title", "title_en", "level")})
+
+
 def main():
-    index = {"sheets": [], "tests": [], "readings": []}
+    index = {"sheets": [], "tests": [], "readings": [], "songs": [], "missions": [], "episodes": []}
     hasher = hashlib.sha1()
 
     # ---- tests (first, so sheets can reference them) ----
@@ -297,6 +434,11 @@ def main():
                     err(where, f"unknown focus tag '{t}'")
         counts[key] = len(items)
 
+    check_dict()
+    check_songs(index, hasher)
+    check_missions(index, hasher)
+    check_story(index, hasher)
+
     # ---- profile (optional here: may live in the private data repo) ----
     prof = DATA / "profile.json"
     if prof.exists():
@@ -329,7 +471,8 @@ def main():
         sys.exit(1)
     (DATA / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"OK: {len(index['sheets'])} sheets, {len(index['tests'])} tests, {len(index['readings'])} readings, "
-          f"{deck_count} cards, {counts.get('prompts', 0)} writing prompts, {counts.get('topics', 0)} speaking topics. "
+          f"{deck_count} cards, {counts.get('prompts', 0)} writing prompts, {counts.get('topics', 0)} speaking topics, "
+          f"{len(index['songs'])} songs, {len(index['episodes'])} episodes, {len(index['missions'])} missions. "
           f"{len(warnings)} warning(s). version {index['version']}")
 
 
