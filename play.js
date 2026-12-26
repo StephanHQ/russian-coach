@@ -208,8 +208,9 @@ ACT['song-play'] = () => {
       playerVars: { ...vars, origin: location.origin },
       events: {
         onReady: e => e.target.playVideo(),
-        onStateChange: e => v.classList.toggle('on', e.data !== 0), // stays in view until the song ends
+        onStateChange: e => v.classList.toggle('on', e.data !== 0 && !v.dataset.dead), // stays in view until the song ends
         onError: () => {
+          v.dataset.dead = '1';
           v.classList.remove('on');
           document.getElementById('videonote').innerHTML = `<b>YouTube doesn’t play this video here.</b> <a href="https://www.youtube.com/watch?v=${esc(youtube)}" target="_blank" rel="noopener">Open it on YouTube</a>, and if it’s missing there too, tell Claude to swap the song.`;
         },
